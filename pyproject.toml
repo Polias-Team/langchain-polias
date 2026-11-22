@@ -1,0 +1,36 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "langchain-polias"
+version = "0.1.0"
+description = "An integration package connecting Polias search and LangChain"
+authors = [{name = "Polias", email = "hallo@polias.eu"}]
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10,<4.0"
+keywords = ["polias", "langchain", "search", "web search", "legal"]
+dependencies = [
+    "langchain-core>=0.3.70,<2.0",
+    "requests>=2.31.0",
+]
+
+[project.urls]
+"Homepage" = "https://api.polias.eu/"
+"Source Code" = "https://github.com/Polias-Team/langchain-polias"
+
+[dependency-groups]
+test = [
+    "pytest>=8",
+    "pytest-asyncio>=0.23",
+    "pytest-socket>=0.7",
+    "langchain-tests>=0.3.20",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["langchain_polias"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+markers = ["compile: mark placeholder test used to compile integration tests without running them"]

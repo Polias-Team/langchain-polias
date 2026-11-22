@@ -1,0 +1,58 @@
+from unittest.mock import Mock, patch
+
+import pytest
+
+from langchain_polias import PoliasAISearch, PoliasRetriever, PoliasSearch
+
+
+def _resp(payload, status=200):
+    r = Mock()
+    r.status_code = status
+    r.json.return_value = payload
+    r.text = str(payload)
+    return r
+
+
+def test_key_required(monkeypatch):
+    monkeypatch.delenv("POLIAS_API_KEY", raising=False)
+    with pytest.raises(ValueError):
+        PoliasSearch()
+
+
+def test_key_hidden():
+    assert "pol_secret" not in repr(PoliasSearch(api_key="pol_secret"))
+
+
+@patch("langchain_polias._client.requests.get")
+def test_search_areas(mock_get):
+    mock_get.return_value = _resp(
+        {
+            "result_filter": ["legal"],
+            "legal": {"results": [{"title": "L", "url": "https://l", "snippet": "s", "hinweis": "Quelle"}]},
+        }
+    )
+    out = PoliasSearch(api_key="pol_t").invoke({"query": "q", "areas": ["legal"]})
+    assert mock_get.call_args.kwargs["params"]["result_filter"] == "recht"
+    assert out == [{"area": "legal", "title": "L", "url": "https://l", "snippet": "s", "notice": "Quelle"}]
+
+
+@patch("langchain_polias._client.requests.get")
+def test_ai_search_full_text(mock_get):
+    mock_get.return_value = _resp({"legal": [{"titel": "U", "url": "https://u", "volltext": "VT", "lizenz": "CC0"}]})
+    out = PoliasAISearch(api_key="pol_t").invoke({"query": "q", "areas": ["legal"]})
+    assert out[0]["text"] == "VT" and out[0]["full_text"] is True and out[0]["license"] == "CC0"
+
+
+@patch("langchain_polias._client.requests.get")
+def test_retriever(mock_get):
+    mock_get.return_value = _resp({"web": [{"title": "W", "url": "https://w", "snippet": "s"}]})
+    docs = PoliasRetriever(api_key="pol_t", k=1).invoke("q")
+    assert docs[0].page_content == "s" and docs[0].metadata["url"] == "https://w"
+    assert mock_get.call_args.args[0] == "https://api.polias.eu/v1/ki"
+
+
+@patch("langchain_polias._client.requests.get")
+def test_error(mock_get):
+    mock_get.return_value = _resp({"error": "API key missing or unknown"}, 401)
+    with pytest.raises(ValueError, match="401"):
+        PoliasSearch(api_key="pol_bad").invoke({"query": "q"})
