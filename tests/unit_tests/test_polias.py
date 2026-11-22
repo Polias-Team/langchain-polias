@@ -36,6 +36,30 @@ def test_search_areas(mock_get):
     assert out == [{"area": "legal", "title": "L", "url": "https://l", "snippet": "s", "notice": "Quelle"}]
 
 
+@pytest.mark.parametrize(
+    ("areas", "count", "expected"),
+    [
+        (["web", "legal"], 5, {"recht_count": 2}),
+        (["web", "news"], 10, {"news_count": 5}),
+        (["web", "news", "legal"], 5, {"news_count": 1, "recht_count": 1}),
+        (["legal", "web"], 4, {"recht_count": 2}),
+        (["web", "legal"], 1, {}),
+        (["news", "legal"], 5, {}),
+        (["web"], 5, {}),
+        (None, 5, {}),
+    ],
+)
+@patch("langchain_polias._client.requests.get")
+def test_search_shares_results_with_web(mock_get, areas, count, expected):
+    mock_get.return_value = _resp({"result_filter": [], "web": {"results": []}})
+    args = {"query": "q", "count": count}
+    if areas is not None:
+        args["areas"] = areas
+    PoliasSearch(api_key="pol_t").invoke(args)
+    params = mock_get.call_args.kwargs["params"]
+    assert {k: v for k, v in params.items() if k in ("recht_count", "news_count")} == expected
+
+
 @patch("langchain_polias._client.requests.get")
 def test_ai_search_full_text(mock_get):
     mock_get.return_value = _resp({"legal": [{"titel": "U", "url": "https://u", "volltext": "VT", "lizenz": "CC0"}]})

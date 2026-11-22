@@ -13,10 +13,26 @@ from langchain_polias._client import DEFAULT_BASE_URL, get_json, resolve_api_key
 Area = Literal["web", "news", "legal", "official"]
 _AREA_PARAM = {"legal": "recht", "official": "amtlich"}
 _AREA_NAME = {"recht": "legal", "amtlich": "official"}
+_COUNT_PARAM = {"recht": "recht_count", "news": "news_count"}
 
 
 def _clean(d: Dict[str, Any]) -> Dict[str, Any]:
     return {k: v for k, v in d.items() if v not in (None, "")}
+
+
+def _area_counts(areas: List[str], count: int) -> Dict[str, int]:
+    """Share the results between web and the other areas.
+
+    Without explicit shares, the API adds news and legal results to a web search only when they match the query
+    well. Each other area gets count // len(areas) results, web gets the rest.
+    """
+    others = [a for a in areas if a in _COUNT_PARAM]
+    if "web" not in areas or not others:
+        return {}
+    share = count // len(areas)
+    if share < 1:
+        return {}
+    return {_COUNT_PARAM[a]: share for a in others}
 
 
 class _PoliasBase(BaseTool):
@@ -57,7 +73,15 @@ class PoliasSearchInput(BaseModel):
             'with "web"). Default: web.'
         ),
     )
-    count: int = Field(default=5, ge=1, le=10, description="Number of results, 1 to 10.")
+    count: int = Field(
+        default=5,
+        ge=1,
+        le=10,
+        description=(
+            "Number of results, 1 to 10. With web and other areas, the results are shared: "
+            "count=5 with web and legal gives 3 web and 2 legal results."
+        ),
+    )
     town: Optional[str] = Field(
         default=None,
         description="Optional municipality in Germany, Austria or Switzerland for local results.",
@@ -97,15 +121,17 @@ class PoliasSearch(_PoliasBase):
         town: Optional[str] = None,
         run_manager: Optional[CallbackManagerForToolRun] = None,
     ) -> List[Dict[str, Any]]:
+        area_params = [_AREA_PARAM.get(a, a) for a in (areas or [])]
         data = self._get(
             "/search",
             {
                 "q": query,
-                "result_filter": ",".join(_AREA_PARAM.get(a, a) for a in (areas or [])),
+                "result_filter": ",".join(area_params),
                 "count": count,
                 "lang": self.lang,
                 "land": self.country,
                 "ort": town,
+                **_area_counts(area_params, count),
             },
         )
         if "results" in data:
