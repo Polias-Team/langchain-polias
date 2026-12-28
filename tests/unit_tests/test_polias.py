@@ -89,8 +89,9 @@ def test_error(mock_get):
         ("", {}),
         ("nl", {"country": "NL"}),
         ("LV", {"country": "LV"}),
-        ("at", {"country": "AT", "land": "at"}),
-        ("de, at", {"country": "DE,AT", "land": "de,at"}),
+        ("at", {"country": "AT"}),
+        ("ie", {"country": "IE"}),
+        ("de, at", {"country": "DE,AT"}),
     ],
 )
 @patch("langchain_polias._client.requests.get")

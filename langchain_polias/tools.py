@@ -38,26 +38,22 @@ def _area_counts(areas: List[str], count: int) -> Dict[str, int]:
 def _country_params(country: Optional[str]) -> Dict[str, str]:
     """Turn a country code into API parameters.
 
-    `country` selects the index of that country. Germany, Austria and Switzerland share one index; there, `land`
-    additionally prefers results from the given country.
+    `country` is the country to search in. For Germany, Austria and Switzerland, pages from it are preferred.
     """
     codes = [c.strip().upper() for c in (country or "").split(",") if c.strip()]
     if not codes:
         return {}
-    params = {"country": ",".join(codes)}
-    if all(c in ("DE", "AT", "CH") for c in codes):
-        params["land"] = ",".join(codes).lower()
-    return params
+    return {"country": ",".join(codes)}
 
 
 class _PoliasBase(BaseTool):
     api_key: Optional[SecretStr] = None
     """Polias API key (starts with "pol_"). Falls back to POLIAS_API_KEY."""
     lang: Optional[str] = None
-    """Older option that still works ("de" or "en"). If both are given, lang wins over country."""
+    """Older option that still works ("de" or "en"). If both are given, country is used."""
     country: Optional[str] = None
-    """Search the index of a country: "de", "at", "ch" (one shared index, results from the given country are
-    preferred), "nl", "se", "dk", "no", "fi", "ee", "lv" or "us"."""
+    """Search in a country: "de", "at", "ch" (pages from the given country are preferred), "nl", "se",
+    "dk", "no", "fi", "ee", "lv" or "ie"."""
     base_url: str = DEFAULT_BASE_URL
 
     @model_validator(mode="before")
@@ -245,7 +241,7 @@ class PoliasLegalSearchInput(BaseModel):
     query: str = Field(description='Topic, case number, ECLI or citation such as "§ 536 BGB".')
     country: Optional[str] = Field(
         default=None,
-        description='Country codes, comma-separated: "de", "at", "ch", "eu", "fr", "nl", "es".',
+        description='Country codes, comma-separated: "de", "at", "ch", "eu", "es", "fr", "ie", "it", "lu", "nl".',
     )
     court: Optional[str] = Field(default=None, description='Court, e.g. "BGH" or "CJEU".')
     count: int = Field(default=5, ge=1, le=10, description="Number of results, 1 to 10.")

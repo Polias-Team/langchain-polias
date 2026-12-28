@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "langchain-polias"
-version = "0.2.1"
+version = "0.2.2"
 description = "An integration package connecting Polias search and LangChain"
 authors = [{name = "Polias", email = "hallo@polias.eu"}]
 readme = "README.md"

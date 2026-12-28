@@ -45,10 +45,10 @@ class PoliasRetriever(BaseRetriever):
     areas: Optional[List[Literal["web", "news", "legal"]]] = None
     """Areas: "web", "news" and "legal". Default: web and news."""
     lang: Optional[str] = None
-    """Older option that still works ("de" or "en"). If both are given, lang wins over country."""
+    """Older option that still works ("de" or "en"). If both are given, country is used."""
     country: Optional[str] = None
-    """Search the index of a country. AI search is available for "de", "at", "ch", "se" and
-    "us"."""
+    """Search in a country: "de", "at", "ch" (pages from the given country are preferred), "nl", "se",
+    "dk", "no", "fi", "ee", "lv" or "ie"."""
     base_url: str = DEFAULT_BASE_URL
 
     @model_validator(mode="before")
