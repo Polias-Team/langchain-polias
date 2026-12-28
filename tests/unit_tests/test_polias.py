@@ -80,3 +80,33 @@ def test_error(mock_get):
     mock_get.return_value = _resp({"error": "API key missing or unknown"}, 401)
     with pytest.raises(ValueError, match="401"):
         PoliasSearch(api_key="pol_bad").invoke({"query": "q"})
+
+
+@pytest.mark.parametrize(
+    ("country", "expected"),
+    [
+        (None, {}),
+        ("", {}),
+        ("nl", {"country": "NL"}),
+        ("LV", {"country": "LV"}),
+        ("at", {"country": "AT", "land": "at"}),
+        ("de, at", {"country": "DE,AT", "land": "de,at"}),
+    ],
+)
+@patch("langchain_polias._client.requests.get")
+def test_country_selects_index(mock_get, country, expected):
+    mock_get.return_value = _resp({"results": []})
+    PoliasSearch(api_key="pol_t", country=country).invoke({"query": "q"})
+    params = mock_get.call_args.kwargs["params"]
+    assert {k: v for k, v in params.items() if k in ("country", "land", "lang") and v is not None} == expected
+    PoliasRetriever(api_key="pol_t", country=country).invoke("q")
+    params = mock_get.call_args.kwargs["params"]
+    assert {k: v for k, v in params.items() if k in ("country", "land", "lang") and v is not None} == expected
+
+
+@patch("langchain_polias._client.requests.get")
+def test_lang_still_works(mock_get):
+    mock_get.return_value = _resp({"results": []})
+    PoliasSearch(api_key="pol_t", lang="en").invoke({"query": "q"})
+    params = mock_get.call_args.kwargs["params"]
+    assert params["lang"] == "en"

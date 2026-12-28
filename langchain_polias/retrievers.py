@@ -10,6 +10,7 @@ from langchain_core.retrievers import BaseRetriever
 from pydantic import SecretStr, model_validator
 
 from langchain_polias._client import DEFAULT_BASE_URL, get_json, resolve_api_key
+from langchain_polias.tools import _country_params
 
 
 class PoliasRetriever(BaseRetriever):
@@ -43,8 +44,11 @@ class PoliasRetriever(BaseRetriever):
     """Number of documents to return, 1 to 10."""
     areas: Optional[List[Literal["web", "news", "legal"]]] = None
     """Areas: "web", "news" and "legal". Default: web and news."""
-    lang: Literal["de", "en"] = "de"
+    lang: Optional[str] = None
+    """Older option that still works ("de" or "en"). If both are given, lang wins over country."""
     country: Optional[str] = None
+    """Search the index of a country. AI search is available for "de", "at", "ch", "se" and
+    "us"."""
     base_url: str = DEFAULT_BASE_URL
 
     @model_validator(mode="before")
@@ -72,7 +76,7 @@ class PoliasRetriever(BaseRetriever):
                 "scope": ",".join(self.areas or []),
                 "count": k,
                 "lang": self.lang,
-                "land": self.country,
+                **_country_params(self.country),
             },
             self.api_key.get_secret_value(),
             self.base_url,

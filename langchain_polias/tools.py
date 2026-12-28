@@ -35,13 +35,29 @@ def _area_counts(areas: List[str], count: int) -> Dict[str, int]:
     return {_COUNT_PARAM[a]: share for a in others}
 
 
+def _country_params(country: Optional[str]) -> Dict[str, str]:
+    """Turn a country code into API parameters.
+
+    `country` selects the index of that country. Germany, Austria and Switzerland share one index; there, `land`
+    additionally prefers results from the given country.
+    """
+    codes = [c.strip().upper() for c in (country or "").split(",") if c.strip()]
+    if not codes:
+        return {}
+    params = {"country": ",".join(codes)}
+    if all(c in ("DE", "AT", "CH") for c in codes):
+        params["land"] = ",".join(codes).lower()
+    return params
+
+
 class _PoliasBase(BaseTool):
     api_key: Optional[SecretStr] = None
     """Polias API key (starts with "pol_"). Falls back to POLIAS_API_KEY."""
-    lang: Literal["de", "en"] = "de"
-    """Index language. "en" focuses on technical topics."""
+    lang: Optional[str] = None
+    """Older option that still works ("de" or "en"). If both are given, lang wins over country."""
     country: Optional[str] = None
-    """Prefer results from a country, e.g. "de", "at" or "ch"."""
+    """Search the index of a country: "de", "at", "ch" (one shared index, results from the given country are
+    preferred), "nl", "be", "se", "dk", "no", "fi", "ee", "lv" or "us"."""
     base_url: str = DEFAULT_BASE_URL
 
     @model_validator(mode="before")
@@ -129,8 +145,8 @@ class PoliasSearch(_PoliasBase):
                 "result_filter": ",".join(area_params),
                 "count": count,
                 "lang": self.lang,
-                "land": self.country,
                 "ort": town,
+                **_country_params(self.country),
                 **_area_counts(area_params, count),
             },
         )
@@ -194,7 +210,13 @@ class PoliasAISearch(_PoliasBase):
     ) -> List[Dict[str, Any]]:
         data = self._get(
             "/ki",
-            {"q": query, "scope": ",".join(areas or []), "count": count, "lang": self.lang, "land": self.country},
+            {
+                "q": query,
+                "scope": ",".join(areas or []),
+                "count": count,
+                "lang": self.lang,
+                **_country_params(self.country),
+            },
         )
         return [
             _clean(
