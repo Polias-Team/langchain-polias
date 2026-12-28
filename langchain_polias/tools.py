@@ -57,7 +57,7 @@ class _PoliasBase(BaseTool):
     """Older option that still works ("de" or "en"). If both are given, lang wins over country."""
     country: Optional[str] = None
     """Search the index of a country: "de", "at", "ch" (one shared index, results from the given country are
-    preferred), "nl", "be", "se", "dk", "no", "fi", "ee", "lv" or "us"."""
+    preferred), "nl", "se", "dk", "no", "fi", "ee", "lv" or "us"."""
     base_url: str = DEFAULT_BASE_URL
 
     @model_validator(mode="before")
