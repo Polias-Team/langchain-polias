@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from typing import Any, Dict, List, Literal, Optional
 
 from langchain_core.callbacks import CallbackManagerForRetrieverRun
@@ -84,12 +85,15 @@ class PoliasRetriever(BaseRetriever):
         docs: List[Document] = []
         for area in ("web", "news", "official", "legal"):
             for r in data.get(area) or []:
+                attribution = r.get("attribution")
                 metadata = {
                     "area": area,
                     "title": r.get("title") or r.get("titel"),
                     "url": r.get("url"),
                     "date": r.get("as_of") or r.get("date"),
                     "license": r.get("license") or r.get("lizenz"),
+                    # JSON text, because many vector stores only take flat metadata
+                    "attribution": json.dumps(attribution, ensure_ascii=False) if attribution else None,
                     "notice": r.get("notice") or r.get("hinweis"),
                     "court": r.get("court"),
                     "case_number": r.get("case_number"),

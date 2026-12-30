@@ -33,7 +33,8 @@ search.invoke({"query": "Kündigung Eigenbedarf", "areas": ["web", "legal"], "co
   With `web` and other areas, the results are shared: each other area gets `count` divided by the number of areas
   (rounded down), web gets the rest. The example above gives 3 web and 2 legal results.
 - `PoliasAISearch` returns results for AI answers. Each result carries licence details and, where the licence allows,
-  a longer excerpt. For `legal` results, the full text is included where the licence allows it.
+  a longer excerpt. For `legal` results, the full text is included where the licence allows it. Where the licence asks
+  for it, `attribution` names author, licence and changes. Please show it with the text.
 - `PoliasLegalSearch` searches court decisions and legislation from the EU and European countries. It returns court,
   case number, date, ECLI and source. Its `country` field also takes `it` and `lu`. Please show the source notice (`notice`) with the result.
 
@@ -53,6 +54,9 @@ from langchain_polias import PoliasRetriever
 retriever = PoliasRetriever(k=3, areas=["web", "legal"])
 docs = retriever.invoke("Mietminderung Schimmel")
 ```
+
+Where the licence asks for it, `metadata["attribution"]` names author, licence and changes as JSON text. Please show it
+with the text.
 
 ## Options
 

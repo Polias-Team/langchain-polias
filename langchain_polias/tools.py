@@ -193,7 +193,8 @@ class PoliasAISearch(_PoliasBase):
     description: str = (
         "Search an EU-hosted index for use in AI answers. Each result carries licence "
         "details and, where the licence allows, a longer excerpt; legal results include "
-        "the full text where allowed. Cite the source notice."
+        "the full text where allowed. Cite the source notice and, where given, the "
+        "attribution (author, licence, changes)."
     )
     args_schema: Type[BaseModel] = PoliasAISearchInput
 
@@ -224,6 +225,7 @@ class PoliasAISearch(_PoliasBase):
                     "full_text": bool(r.get("volltext")),
                     "date": r.get("as_of") or r.get("date"),
                     "license": r.get("license") or r.get("lizenz"),
+                    "attribution": r.get("attribution"),
                     "notice": r.get("notice") or r.get("hinweis"),
                     "court": r.get("court"),
                     "case_number": r.get("case_number"),
