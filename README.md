@@ -59,7 +59,7 @@ docs = retriever.invoke("Mietminderung Schimmel")
 All classes take these options:
 - `country`: the country to search in. With `"de"`, `"at"` or `"ch"`, pages from the given country are preferred;
   without `country`, Polias searches Germany, Austria and Switzerland. Available countries:
-  - web and AI search: `de`, `at`, `ch`, `li`, `nl`, `se`, `dk`, `no`, `fi`, `ee`, `lv`, and `ie` for searches in English
+  - web and AI search: `de`, `at`, `ch`, `li`, `nl`, `se`, `dk`, `no`, `fi`, `ee`, `lv`, `lt`, `bg`, and `ie` for searches in English
   - news and official sources: see the [documentation](https://api.polias.eu/search)
   - law: `de`, `at`, `ch`, `eu`, `es`, `fr`, `ie`, `nl`
 

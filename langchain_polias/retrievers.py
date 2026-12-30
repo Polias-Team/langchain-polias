@@ -48,7 +48,7 @@ class PoliasRetriever(BaseRetriever):
     """Older option that still works ("de" or "en"). If both are given, country is used."""
     country: Optional[str] = None
     """Search in a country: "de", "at", "ch" (pages from the given country are preferred), "nl", "se",
-    "dk", "no", "fi", "ee", "lv" or "ie"."""
+    "dk", "no", "fi", "ee", "lv", "lt", "bg" or "ie"."""
     base_url: str = DEFAULT_BASE_URL
 
     @model_validator(mode="before")
