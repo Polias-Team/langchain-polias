@@ -92,6 +92,7 @@ def test_error(mock_get):
         ("LV", {"country": "LV"}),
         ("LT", {"country": "LT"}),
         ("bg", {"country": "BG"}),
+        ("PL", {"country": "PL"}),
         ("at", {"country": "AT"}),
         ("ie", {"country": "IE"}),
         ("de, at", {"country": "DE,AT"}),
